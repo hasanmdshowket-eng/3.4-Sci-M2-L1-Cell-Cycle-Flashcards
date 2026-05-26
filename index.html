@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Cell Cycle Mastery Flashcards | Magoosh Style | Grade 9 Biology</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #eef5e9 0%, #d4e2ce 100%);
+            font-family: 'Times New Roman', Times, serif;
+            padding: 2rem 1.2rem;
+            min-height: 100vh;
+        }
+
+        /* main container */
+        .flashcard-app {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: rgba(255, 255, 245, 0.94);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 40px -12px rgba(0, 32, 0, 0.4);
+            padding: 1.8rem 2rem;
+            backdrop-filter: blur(1px);
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            border-left: 8px solid #2a6e3a;
+            padding-left: 1.3rem;
+            margin-bottom: 0.25rem;
+            color: #1a3b1a;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #c2dcb4;
+            padding-bottom: 0.75rem;
+        }
+
+        /* timer panel */
+        .timer-panel {
+            background: #2d4a2a;
+            border-radius: 3rem;
+            padding: 0.5rem 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .timer-digits {
+            font-family: monospace;
+            font-size: 2rem;
+            font-weight: bold;
+            background: #1e2e1c;
+            padding: 0.2rem 1rem;
+            border-radius: 2rem;
+            letter-spacing: 4px;
+        }
+
+        .btn {
+            background: #3c7e4a;
+            border: none;
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 6px 14px;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #dcedc8;
+            color: #1e381e;
+        }
+
+        .btn-outline:hover {
+            background: #cbe5c0;
+            transform: scale(0.97);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: #2b6138;
+        }
+
+        /* flashcard area */
+        .flashcard-view {
+            margin: 2rem auto;
+            display: flex;
+            justify-content: center;
+            perspective: 1500px;
+        }
+
+        .flip-card {
+            background: transparent;
+            width: 100%;
+            max-width: 700px;
+            height: 400px;
+            cursor: pointer;
+            border-radius: 1.5rem;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.2);
+        }
+
+        .flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #ffffff;
+            border: 1px solid #c3ddb3;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+        }
+
+        .front {
+            background: #fffef7;
+            background-image: radial-gradient(circle at 10% 20%, rgba(170, 210, 140, 0.08) 2%, transparent 2.5%);
+            background-size: 24px 24px;
+        }
+
+        .back {
+            background: #fafcf5;
+            transform: rotateY(180deg);
+            border-left: 6px solid #488a58;
+        }
+
+        .card-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #6e8f6a;
+            margin-bottom: 1rem;
+        }
+
+        .card-question {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e3a1e;
+            margin-bottom: 1rem;
+        }
+
+        .card-answer {
+            font-size: 1.3rem;
+            line-height: 1.4;
+            color: #2a532a;
+        }
+
+        .card-hint {
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+            color: #7c9a74;
+            font-style: italic;
+        }
+
+        /* navigation */
+        .nav-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .progress {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: #e5f0df;
+            display: inline-block;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            margin: 0.5rem auto;
+        }
+
+        /* understanding report section */
+        .report-section {
+            margin-top: 2.5rem;
+            background: #f1f8ec;
+            border-radius: 1.8rem;
+            padding: 1.2rem 1.8rem;
+            border: 1px solid #bdd6ae;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        @media (max-width: 650px) {
+            .flashcard-app {
+                padding: 1rem;
+            }
+            .card-question {
+                font-size: 1.3rem;
+            }
+            .card-answer {
+                font-size: 1rem;
+            }
+            .flip-card {
+                height: 380px;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.8rem;
+            font-size: 0.75rem;
+            color: #497a42;
+        }
+    </style>
+</head>
+<body>
+<div class="flashcard-app">
+    <h1>🧬 Cell Cycle · Magoosh Flashcards</h1>
+    <div class="sub">
+        <span>🎓 Grade 9 | Bilingual Science | Module 2 Lesson 1</span>
+        <div class="timer-panel">
+            <span>⏱️ Study timer</span>
+            <span class="timer-digits" id="timerDisplay">10:00</span>
+            <button class="btn" id="startTimerBtn">Start</button>
+            <button class="btn btn-outline" id="resetTimerBtn">Reset</button>
+        </div>
+    </div>
+
+    <!-- Flashcard core -->
+    <div class="flashcard-view">
+        <div class="flip-card" id="flipCard">
+            <div class="flip-card-inner" id="flipInner">
+                <div class="front">
+                    <div class="card-label">📇 FLASHCARD • TAP TO REVEAL</div>
+                    <div class="card-question" id="questionFront">Loading...</div>
+                    <div class="card-hint">💡 Click anywhere on card or press Flip button</div>
+                </div>
+                <div class="back">
+                    <div class="card-label">🔬 ANSWER</div>
+                    <div class="card-answer" id="answerBack"></div>
+                    <div class="card-hint">⬅️ Next card →</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-controls">
+        <button class="btn" id="prevBtn">◀ Previous</button>
+        <button class="btn" id="flipBtn">🔄 Flip Card</button>
+        <button class="btn" id="nextBtn">Next ▶</button>
+    </div>
+    <div class="progress" id="progressText">Card 1 / 30</div>
+
+    <!-- Understanding check & downloadable report -->
+    <div class="report-section">
+        <div class="flex-between">
+            <div>
+                <h3 style="color:#2a572a;">📄 Understanding Check & Grading Report</h3>
+                <p style="margin-top: 5px;">Download a Word document containing all 30 flashcard concepts + self-assessment checklist. Reflect on your mastery and track areas for review.</p>
+            </div>
+            <button class="btn" id="downloadReportBtn" style="background:#4f7e4f; padding: 10px 24px;">📥 Download .DOC Report</button>
+        </div>
+        <small style="display: block; margin-top: 10px;">✅ The report includes each flashcard's question/term, a confidence rating scale (1-5), and notes section. Perfect for checking understanding after 10-min study session.</small>
+    </div>
+    <footer>Based on Module 2 Lesson 1: Interphase (G1,S,G2), Mitosis, Sister chromatids, Centromere — 30 essential flashcards</footer>
+</div>
+
+<script>
+    // ----- 30 CELL CYCLE FLASHCARDS (Question / Answer) based on the lesson + Magoosh style -----
+    const flashcards = [
+        { q: "What is the cell cycle?", a: "A cycle of growth, development, and division that most cells in an organism go through." },
+        { q: "Name the two main phases of the cell cycle.", a: "Interphase and Mitotic (M) phase." },
+        { q: "What are the three stages of interphase?", a: "G1, S, and G2." },
+        { q: "What happens during the S phase of interphase?", a: "DNA is replicated (copied), producing sister chromatids." },
+        { q: "Define sister chromatids.", a: "Two identical copies of a duplicated chromosome, joined by a centromere." },
+        { q: "What structure holds sister chromatids together?", a: "The centromere." },
+        { q: "What is the role of the centromere?", a: "It holds sister chromatids together and serves as attachment site for spindle fibers." },
+        { q: "List the correct order of mitotic phases.", a: "Prophase → Prometaphase → Metaphase → Anaphase → Telophase." },
+        { q: "What occurs during G1 phase?", a: "Cell growth, organelle duplication, and normal metabolic functions." },
+        { q: "What happens during G2 phase?", a: "Final preparations for division; synthesis of spindle proteins, energy storage." },
+        { q: "What is cytokinesis?", a: "Division of the cytoplasm, resulting in two daughter cells." },
+        { q: "How does cytokinesis differ in plant and animal cells?", a: "Animal cells form a cleavage furrow; plant cells form a cell plate." },
+        { q: "What are homologous chromosomes?", a: "Pairs of chromosomes (one from each parent) that carry similar genes." },
+        { q: "During which phase are sister chromatids pulled apart?", a: "Anaphase (of mitosis)." },
+        { q: "What is the centrosome?", a: "An organelle that organizes microtubules and contains centrioles in animal cells." },
+        { q: "What is chromatin?", a: "Uncondensed DNA and proteins found in the nucleus during interphase." },
+        { q: "Why is interphase called the 'preparatory' stage?", a: "The cell grows, copies DNA, and prepares for mitosis." },
+        { q: "What happens during metaphase?", a: "Chromosomes align at the metaphase plate (equator)." },
+        { q: "Which stage of mitosis follows anaphase?", a: "Telophase." },
+        { q: "What is the end result of the cell cycle?", a: "Two genetically identical daughter cells." },
+        { q: "What is the function of the mitotic spindle?", a: "To separate sister chromatids and move them to opposite poles." },
+        { q: "During which interphase stage does DNA replication occur?", a: "S phase (Synthesis)." },
+        { q: "What are the main events of prophase?", a: "Chromosomes condense, nuclear envelope breaks down, spindle forms." },
+        { q: "True or false: Sister chromatids are genetically identical.", a: "True. They are exact copies formed during DNA replication." },
+        { q: "Define 'cell cycle checkpoints'.", a: "Control mechanisms that ensure proper progression (e.g., G1, G2, M checkpoints)." },
+        { q: "Which phase takes the longest in a typical cell cycle?", a: "Interphase (about 90% of the cycle)." },
+        { q: "What happens during prometaphase?", a: "Spindle fibers attach to kinetochores on centromeres; chromosomes move." },
+        { q: "What is the difference between a chromatid and a chromosome?", a: "A chromatid is one copy of a duplicated chromosome; two chromatids make a replicated chromosome." },
+        { q: "Why is the centromere essential for mitosis?", a: "It allows spindle attachment and ensures accurate chromatid separation." },
+        { q: "What is the main purpose of the cell cycle?", a: "To produce new cells for growth, repair, and maintenance." }
+    ];
+
+    // current index
+    let currentIndex = 0;
+    let isFlipped = false;
+    const flipCard = document.getElementById('flipCard');
+    const flipInner = document.getElementById('flipInner');
+    const questionFront = document.getElementById('questionFront');
+    const answerBack = document.getElementById('answerBack');
+    const progressText = document.getElementById('progressText');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const flipBtn = document.getElementById('flipBtn');
+
+    // update card content based on currentIndex
+    function updateCardContent() {
+        const card = flashcards[currentIndex];
+        questionFront.innerText = card.q;
+        answerBack.innerText = card.a;
+        progressText.innerText = `Card ${currentIndex+1} / ${flashcards.length}`;
+        // if card is in flipped state, keep flipped? we reset flip to front when switching card for better UX
+        if (isFlipped) {
+            flipInner.parentElement.classList.remove('flipped');
+            isFlipped = false;
+        }
+    }
+
+    function flip() {
+        if (!isFlipped) {
+            flipInner.parentElement.classList.add('flipped');
+            isFlipped = true;
+        } else {
+            flipInner.parentElement.classList.remove('flipped');
+            isFlipped = false;
+        }
+    }
+
+    function nextCard() {
+        if (currentIndex + 1 < flashcards.length) {
+            currentIndex++;
+            updateCardContent();
+        } else {
+            // loop to first? but we stay, maybe optional hint
+            if (currentIndex === flashcards.length-1) {
+                alert("🎉 You've reached the last card! Click 'Previous' to review again.");
+            } else {
+                currentIndex++;
+                updateCardContent();
+            }
+        }
+    }
+
+    function prevCard() {
+        if (currentIndex - 1 >= 0) {
+            currentIndex--;
+            updateCardContent();
+        } else {
+            alert("📘 You are at the first card.");
+        }
+    }
+
+    // event listeners
+    flipCard.addEventListener('click', flip);
+    flipBtn.addEventListener('click', flip);
+    nextBtn.addEventListener('click', nextCard);
+    prevBtn.addEventListener('click', prevCard);
+
+    // initial load
+    updateCardContent();
+
+    // ----- TIMER LOGIC (10 minutes = 600 seconds) -----
+    let timerSeconds = 600;    // 10:00
+    let timerInterval = null;
+    let timerActive = false;
+    const timerDisplaySpan = document.getElementById('timerDisplay');
+    const startTimerBtn = document.getElementById('startTimerBtn');
+    const resetTimerBtn = document.getElementById('resetTimerBtn');
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(timerSeconds / 60);
+        const secs = timerSeconds % 60;
+        timerDisplaySpan.innerText = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+        if (timerSeconds <= 0 && timerActive) {
+            // timer reached zero
+            clearInterval(timerInterval);
+            timerActive = false;
+            timerDisplaySpan.innerText = "00:00";
+            alert("⏰ 10-minute study session completed! Great focus. Now download your understanding report to reflect on your mastery.");
+        }
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        if (timerSeconds <= 0) {
+            timerSeconds = 600;
+            updateTimerDisplay();
+        }
+        timerActive = true;
+        timerInterval = setInterval(() => {
+            if (timerActive && timerSeconds > 0) {
+                timerSeconds--;
+                updateTimerDisplay();
+            } else if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                timerActive = false;
+                updateTimerDisplay();
+            }
+        }, 1000);
+    }
+
+    function resetTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        timerActive = false;
+        timerSeconds = 600;
+        updateTimerDisplay();
+    }
+
+    startTimerBtn.addEventListener('click', () => {
+        if (timerInterval) clearInterval(timerInterval);
+        if (timerSeconds <= 0) resetTimer();
+        startTimer();
+    });
+    resetTimerBtn.addEventListener('click', () => {
+        resetTimer();
+    });
+
+    // ------ DOWNLOADABLE WORD DOCUMENT: Understanding check with all 30 flashcards & self-assessment ------
+    function generateUnderstandingReport() {
+        // Build a structured HTML document for Word (.doc) with all flashcard questions, confidence scale, notes.
+        let reportHtml = `<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Cell Cycle Understanding Check Report</title>
+            <style>
+                body {
+                    font-family: 'Times New Roman', Times, serif;
+                    margin: 2rem;
+                    background: white;
+                    color: #1e2a1e;
+                }
+                h1 { color: #1f5420; border-bottom: 2px solid #8bc34a; padding-bottom: 6px; }
+                h2 { margin-top: 1.5rem; color: #2d5a2c; }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 1rem 0;
+                }
+                th, td {
+                    border: 1px solid #bdd4b0;
+                    padding: 10px 8px;
+                    vertical-align: top;
+                }
+                th {
+                    background: #e2f0db;
+                    font-weight: bold;
+                }
+                .confidence-rating { font-size: 0.85rem; color: #3f6840; }
+                .footer { margin-top: 2rem; font-size: 0.8rem; text-align: center; border-top: 1px solid #ccc; padding-top: 1rem; }
+                .note-area { background: #fcf8e8; padding: 4px; font-style: italic; }
+            </style>
+        </head>
+        <body>
+            <h1>📘 Cell Cycle Mastery Report</h1>
+            <p><strong>Generated on:</strong> ${new Date().toLocaleString()}</p>
+            <p><strong>Study Session Duration:</strong> 10-minute flashcard review completed (timer used). This document helps you check understanding of all 30 core concepts from Module 2 Lesson 1.</p>
+            <h2>📋 Self-Assessment Checklist</h2>
+            <p>For each concept, rate your confidence (1 = need review, 3 = somewhat confident, 5 = fully mastered). Use the notes column to jot down key reminders.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:5%">#</th>
+                        <th style="width:40%">Flashcard Question / Term</th>
+                        <th style="width:15%">Confidence (1-5)</th>
+                        <th style="width:40%">My Notes / Memory Aid</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+        
+        flashcards.forEach((card, idx) => {
+            reportHtml += `<tr>
+                <td>${idx+1}</td>
+                <td><strong>Q:</strong> ${escapeHtml(card.q)}<br><span style="font-size:0.85rem; color:#4e6b3e;">✅ Expected answer: ${escapeHtml(card.a)}</span></td>
+                <td style="text-align:center;">
+                    <span class="confidence-rating">⚫ 1 &nbsp; ⚫ 2 &nbsp; ⚫ 3 &nbsp; ⚫ 4 &nbsp; ⚫ 5</span><br>
+                    <span style="font-size:0.7rem;">(circle or highlight)</span>
+                </td>
+                <td><div class="note-area">✍️ Review notes: ________________________________________</div></td>
+            </tr>`;
+        });
+        
+        reportHtml += `</tbody>
+            </table>
+            <h2>🧠 Reflection & Action Plan</h2>
+            <p><strong>Most confident topics (rating 4-5):</strong> _________________________________________________________________</p>
+            <p><strong>Concepts that need review (rating 1-2):</strong> _________________________________________________________________</p>
+            <p><strong>Additional comments / study strategies:</strong> _________________________________________________________________</p>
+            <div class="footer">
+                <p>📎 Based on Magoosh-style flashcards & Grade 9 Bilingual Science (Cell Cycle: Interphase, Mitosis, Sister Chromatids, Centromere). Use this report to track progress before your quiz.</p>
+                <p>🔁 Revisit the flashcards and retake the 15-question quiz from the original activity.</p>
+            </div>
+        </body>
+        </html>`;
+        
+        // escape HTML to avoid injection but preserve formatting
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+        
+        const blob = new Blob([reportHtml], { type: "application/msword" });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = "Cell_Cycle_Understanding_Check.doc";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+    
+    const downloadBtn = document.getElementById('downloadReportBtn');
+    downloadBtn.addEventListener('click', generateUnderstandingReport);
+    
+    // hotkey support: left/right arrows (optional)
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+            prevCard();
+        } else if (e.key === 'ArrowRight') {
+            nextCard();
+        } else if (e.key === ' ' || e.key === 'Space' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            flip();
+        }
+    });
+    
+    // small initial console reminder
+    console.log("30 Flashcards ready | Study timer | Word report generator");
+</script>
+</body>
+</html>
